@@ -1512,7 +1512,7 @@ const restaurants = [
 let menu = [];
 let menuLoadError = "";
 let menuLoading = true;
-const FOOD_API = "http://localhost:5000/api/foods";
+const FOOD_API = "https://savore-food-delivery-production.up.railway.app/api/foods";
 function escapeFoodText(value){
   return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
