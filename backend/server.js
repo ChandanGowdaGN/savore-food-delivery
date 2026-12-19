@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -40,7 +39,7 @@ app.get("/api/test-db", async (req, res) => {
     }
 });
 
-
+// API routes
 app.use("/api/users", userRoutes);
 app.use("/api/admins", adminRoutes);
 app.use("/api/foods", foodRoutes);
@@ -52,6 +51,7 @@ if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET is missing");
 }
 
-app.listen(PORT, "127.0.0.1", () => {
+// Start server
+app.listen(PORT, "0.0.0.0", () => {
     console.log(`Savore server running on port ${PORT}`);
 });
