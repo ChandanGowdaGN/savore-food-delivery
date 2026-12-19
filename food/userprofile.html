@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Profile | Savore</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif;}
+:root{
+  --bg-a:#eef5ff;
+  --bg-b:#e8fff7;
+  --text:#1e293b;
+  --muted:#64748b;
+  --card:#ffffff;
+  --line:#dbe5f2;
+  --header:#0f172a;
+  --shadow:0 16px 36px rgba(15,23,42,0.1);
+  --input:#f8fbff;
+  --accent:#0ea5a4;
+  --accent-2:#0284c7;
+}
+[data-theme="dark"]{
+  --bg-a:#0b1220;
+  --bg-b:#0e1a2f;
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --card:#111c31;
+  --line:#253554;
+  --header:#050b16;
+  --shadow:0 18px 36px rgba(0,0,0,0.4);
+  --input:#0d1628;
+  --accent:#22d3ee;
+  --accent-2:#14b8a6;
+}
+body{
+  background:
+    radial-gradient(circle at 15% 0%, rgba(14,165,164,0.17), transparent 42%),
+    radial-gradient(circle at 100% 10%, rgba(59,130,246,0.16), transparent 45%),
+    linear-gradient(160deg,var(--bg-a),var(--bg-b));
+  color:var(--text);
+  min-height:100vh;
+}
+header{
+  background:var(--header);
+  color:#fff;
+  padding:15px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid rgba(148,163,184,0.25);
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+header a{
+  color:#bae6fd;
+  text-decoration:none;
+  margin-left:12px;
+  font-size:14px;
+}
+.header-right{display:flex;align-items:center;gap:10px;}
+.theme-btn{
+  border:1px solid rgba(148,163,184,0.45);
+  border-radius:999px;
+  padding:8px 12px;
+  background:rgba(148,163,184,0.15);
+  color:#f8fafc;
+  font-size:12px;
+  font-weight:600;
+}
+.container{
+  max-width:1100px;
+  margin:20px auto;
+  padding:0 16px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.panel{
+  background:linear-gradient(150deg, rgba(255,255,255,0.93), rgba(255,255,255,0.76));
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:18px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(6px);
+}
+h2{font-size:22px;margin-bottom:12px;}
+.subtle{font-size:13px;color:var(--muted);margin-bottom:10px;}
+input,textarea,select{
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px 12px;
+  margin-bottom:10px;
+  background:var(--input);
+  color:var(--text);
+}
+button{
+  border:none;
+  border-radius:10px;
+  padding:10px 14px;
+  cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff;
+  font-weight:600;
+}
+.order-list{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  max-height:70vh;
+  overflow:auto;
+}
+.order{
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--card);
+  padding:12px;
+}
+.order h3{font-size:16px;margin-bottom:4px;}
+.meta{font-size:13px;color:var(--muted);margin-bottom:6px;}
+.items{font-size:13px;color:var(--text);margin-bottom:8px;}
+.badge{
+  display:inline-block;
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:12px;
+  font-weight:600;
+  margin-bottom:8px;
+}
+.badge.pending{background:#fff4e2;color:#9a5d03;}
+.badge.confirmed,.badge.preparing{background:#edf4ff;color:#315b9b;}
+.badge.out{background:#e8f5ff;color:#045d90;}
+.badge.cancelled{background:#feecec;color:#9a2525;}
+.badge.delivered{background:#e8f9ea;color:#1e7f36;}
+.feedback-title{font-size:13px;font-weight:600;margin-bottom:6px;}
+.feedback-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.live-panel{grid-column:1 / -1;}
+.track-list{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.track-card{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:12px;
+  background:var(--card);
+}
+.track-head{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:8px;
+}
+.tag{
+  font-size:11px;
+  border-radius:999px;
+  background:#e8f5ff;
+  color:#075985;
+  padding:4px 8px;
+  font-weight:600;
+}
+.rider-actions{
+  display:flex;
+  gap:8px;
+  margin:10px 0;
+}
+.mini-btn{
+  border:none;
+  border-radius:8px;
+  padding:8px 10px;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+}
+.mini-btn.call{background:#16a34a;color:#fff;}
+.mini-btn.chat{background:#0369a1;color:#fff;}
+.chat-box{
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--input);
+  padding:8px;
+  height:100px;
+  overflow:auto;
+  margin-bottom:8px;
+}
+.chat-line{
+  font-size:12px;
+  color:var(--text);
+  margin-bottom:6px;
+}
+.chat-input-row{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:8px;
+}
+.empty{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px;
+  color:var(--muted);
+}
+[data-theme="dark"] .panel{
+  background:linear-gradient(150deg, rgba(17,28,49,0.95), rgba(14,25,45,0.92));
+}
+@media(max-width:900px){
+  .container{grid-template-columns:1fr;}
+  .track-list{grid-template-columns:1fr;}
+  .feedback-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header>
+  <strong>Savore User Profile</strong>
+  <div class="header-right">
+    <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">Dark Theme</button>
+    <a href="index.html">Back to Home</a>
+    <a href="#" onclick="logoutUser()">Logout</a>
+  </div>
+</header>
+
+<main class="container">
+  <section class="panel">
+    <h2>Edit Profile</h2>
+    <p class="subtle">Update your username and password.</p>
+    <input id="profileName" type="text" placeholder="Username">
+    <input id="profilePhone" type="text" placeholder="Phone number" readonly>
+    <input id="profilePassword" type="password" placeholder="New password">
+    <button onclick="saveProfile()">Save Profile</button>
+  </section>
+
+  <section class="panel">
+    <h2>Your Order History</h2>
+    <p class="subtle">View all your orders and submit feedback for delivery and food taste.</p>
+    <div id="orderList" class="order-list"></div>
+  </section>
+
+  <section class="panel live-panel">
+    <h2>Live Tracking</h2>
+    <p class="subtle">Track active deliveries and quickly chat/call your delivery partner.</p>
+    <div id="liveTrackingList" class="track-list"></div>
+  </section>
+</main>
+
+<script src="frontend/api.js"></script>
+<script>
+const USER_SESSION_KEY = "savoreUserSession";
+const USER_ACCOUNTS_KEY = "savoreUsers";
+const ORDER_LOG_KEY = "savoreOrders";
+const ORDER_FEEDBACK_KEY = "savoreOrderFeedback";
+const TRACKING_CHAT_KEY = "savoreTrackingChat";
+const THEME_KEY = "savoreTheme";
+
+let sessionUser = null;
+let backendOrders = [];
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[character]));
+}
+
+function getSessionUser(){
+  try{
+    const parsed = JSON.parse(localStorage.getItem(USER_SESSION_KEY) || "{}");
+    return parsed && Object.keys(parsed).length ? parsed : null;
+  }catch(_err){
+    return null;
+  }
+}
+
+function getUsers(){
+  try{
+    const parsed = JSON.parse(localStorage.getItem(USER_ACCOUNTS_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  }catch(_err){
+    return [];
+  }
+}
+
+function saveUsers(users){
+  localStorage.setItem(USER_ACCOUNTS_KEY, JSON.stringify(users));
+}
+
+function getOrders(){
+  try{
+    const parsed = JSON.parse(localStorage.getItem(ORDER_LOG_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  }catch(_err){
+    return [];
+  }
+}
+
+function getFeedbackStore(){
+  try{
+    const parsed = JSON.parse(localStorage.getItem(ORDER_FEEDBACK_KEY) || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  }catch(_err){
+    return {};
+  }
+}
+
+function saveFeedbackStore(store){
+  localStorage.setItem(ORDER_FEEDBACK_KEY, JSON.stringify(store));
+}
+
+function getChatStore(){
+  try{
+    const parsed = JSON.parse(localStorage.getItem(TRACKING_CHAT_KEY) || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  }catch(_err){
+    return {};
+  }
+}
+
+function saveChatStore(store){
+  localStorage.setItem(TRACKING_CHAT_KEY, JSON.stringify(store));
+}
+
+function applyTheme(theme){
+  const nextTheme = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", nextTheme);
+  localStorage.setItem(THEME_KEY, nextTheme);
+  const btn = document.getElementById("themeToggleBtn");
+  if(btn){
+    btn.textContent = nextTheme === "dark" ? "Light Theme" : "Dark Theme";
+  }
+}
+
+function toggleTheme(){
+  const active = document.documentElement.getAttribute("data-theme") || "light";
+  applyTheme(active === "dark" ? "light" : "dark");
+}
+
+function getDeliveryName(order){
+  return order.deliveryPerson || order.rider || "Ravi Kumar";
+}
+
+function getDeliveryPhone(order){
+  if(order.deliveryPhone) return order.deliveryPhone;
+  const seed = String(order.id || 0).replace(/\D/g, "").slice(-4).padStart(4, "0");
+  return `+91 98${seed} ${seed}`;
+}
+
+function prettyDate(ts){
+  return new Date(ts).toLocaleString();
+}
+
+function normalizeStatus(status){
+  const labels = {
+    pending: "Pending",
+    confirmed: "Confirmed",
+    preparing: "Preparing",
+    out_for_delivery: "Out for Delivery",
+    delivered: "Delivered",
+    cancelled: "Cancelled"
+  };
+  return labels[String(status || "pending").toLowerCase()] || "Pending";
+}
+
+function getUserOrders(){
+  return backendOrders;
+}
+
+function getLiveOrders(){
+  return getUserOrders().filter(order => order.status === "out_for_delivery");
+}
+
+function getOrderKey(orderId){
+  return String(orderId).replace(/[^a-zA-Z0-9_-]/g, "_");
+}
+
+function renderOrderHistory(){
+  const list = document.getElementById("orderList");
+  const orders = getUserOrders();
+  const feedbackStore = getFeedbackStore();
+
+  if(!orders.length){
+    list.innerHTML = '<div class="empty">No orders found for this account yet.</div>';
+    return;
+  }
+
+  list.innerHTML = "";
+  orders.forEach(order => {
+    const feedback = feedbackStore[order.id] || {};
+    const el = document.createElement("div");
+    el.className = "order";
+    el.innerHTML = `
+      <h3>Order #${escapeHTML(order.id)}</h3>
+      <span class="badge ${escapeHTML(order.status || "pending")}">${normalizeStatus(order.status)}</span>
+      <p class="meta">Placed: ${escapeHTML(prettyDate(order.placedAt))}</p>
+      <p class="meta">Address: ${escapeHTML(order.deliveryAddress || "Not provided")}</p>
+      <p class="meta">Payment: ${escapeHTML(order.paymentMethod || "UPI")} | Total: \u20B9${Number(order.total || 0).toFixed(2)}</p>
+      <p class="items">${(order.items || []).map(item => `${escapeHTML(item.name)} x ${escapeHTML(item.qty)}`).join(", ") || "No items"}</p>
+      <p class="feedback-title">Feedback</p>
+      <div class="feedback-grid">
+        <select id="deliveryRating-${order.id}">
+          <option value="5">Delivery: 5</option>
+          <option value="4">Delivery: 4</option>
+          <option value="3">Delivery: 3</option>
+          <option value="2">Delivery: 2</option>
+          <option value="1">Delivery: 1</option>
+        </select>
+        <select id="tasteRating-${order.id}">
+          <option value="5">Taste: 5</option>
+          <option value="4">Taste: 4</option>
+          <option value="3">Taste: 3</option>
+          <option value="2">Taste: 2</option>
+          <option value="1">Taste: 1</option>
+        </select>
+      </div>
+      <textarea id="feedbackComment-${order.id}" rows="3" placeholder="Share feedback about delivery and food taste...">${escapeHTML(feedback.comment || "")}</textarea>
+      <button onclick="saveFeedback(${order.id})">Save Feedback</button>
+    `;
+    list.appendChild(el);
+
+    document.getElementById(`deliveryRating-${order.id}`).value = String(feedback.deliveryRating || 5);
+    document.getElementById(`tasteRating-${order.id}`).value = String(feedback.tasteRating || 5);
+  });
+}
+
+function callDelivery(orderId){
+  const order = getUserOrders().find(entry => String(entry.id) === String(orderId));
+  if(!order){
+    alert("Unable to find this active order.");
+    return;
+  }
+  alert(`Calling ${getDeliveryName(order)} at ${getDeliveryPhone(order)}...`);
+}
+
+function sendTrackingMessage(orderId){
+  const key = getOrderKey(orderId);
+  const input = document.getElementById(`chatInput-${key}`);
+  if(!input) return;
+  const message = input.value.trim();
+  if(!message) return;
+
+  const store = getChatStore();
+  if(!Array.isArray(store[key])){
+    store[key] = [];
+  }
+  store[key].push({
+    from: "You",
+    text: message,
+    sentAt: Date.now()
+  });
+  store[key].push({
+    from: "Rider",
+    text: "Received. I am on the way.",
+    sentAt: Date.now() + 1000
+  });
+  saveChatStore(store);
+  input.value = "";
+  renderLiveTracking();
+}
+
+function renderLiveTracking(){
+  const list = document.getElementById("liveTrackingList");
+  const liveOrders = getLiveOrders();
+  const chatStore = getChatStore();
+
+  if(!liveOrders.length){
+    list.innerHTML = '<div class="empty">No live deliveries right now. New out-for-delivery orders will appear here.</div>';
+    return;
+  }
+
+  list.innerHTML = "";
+  liveOrders.forEach(order => {
+    const orderKey = getOrderKey(order.id);
+    const encodedId = encodeURIComponent(String(order.id));
+    const chats = Array.isArray(chatStore[orderKey]) ? chatStore[orderKey] : [];
+    const chatLines = chats.length
+      ? chats.slice(-4).map(chat => `<p class="chat-line"><strong>${escapeHTML(chat.from)}:</strong> ${escapeHTML(chat.text)}</p>`).join("")
+      : '<p class="chat-line">Start chat with your delivery partner.</p>';
+
+    const card = document.createElement("div");
+    card.className = "track-card";
+    card.innerHTML = `
+      <div class="track-head">
+        <div>
+          <strong>Order #${escapeHTML(order.id)}</strong>
+          <p class="meta">${escapeHTML(order.deliveryAddress || "Delivery address not available")}</p>
+        </div>
+        <span class="tag">Live</span>
+      </div>
+      <p class="meta">Rider: ${escapeHTML(getDeliveryName(order))} | ${escapeHTML(getDeliveryPhone(order))}</p>
+      <div class="rider-actions">
+        <button class="mini-btn call" onclick="callDelivery(decodeURIComponent('${encodedId}'))">Call Rider</button>
+        <button class="mini-btn chat" onclick="document.getElementById('chatInput-${orderKey}').focus()">Chat</button>
+      </div>
+      <div class="chat-box">${chatLines}</div>
+      <div class="chat-input-row">
+        <input id="chatInput-${orderKey}" type="text" placeholder="Type a message for delivery partner">
+        <button onclick="sendTrackingMessage(decodeURIComponent('${encodedId}'))">Send</button>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function saveFeedback(orderId){
+  const deliveryRating = Number(document.getElementById(`deliveryRating-${orderId}`).value);
+  const tasteRating = Number(document.getElementById(`tasteRating-${orderId}`).value);
+  const comment = document.getElementById(`feedbackComment-${orderId}`).value.trim();
+  const store = getFeedbackStore();
+
+  store[orderId] = {
+    userId: sessionUser.id || sessionUser.phone || sessionUser.name,
+    deliveryRating,
+    tasteRating,
+    comment,
+    updatedAt: Date.now()
+  };
+  saveFeedbackStore(store);
+  alert("Feedback saved.");
+}
+
+async function saveProfile(){
+  const name = document.getElementById("profileName").value.trim();
+  const password = document.getElementById("profilePassword").value;
+  if(!name){
+    alert("Username is required.");
+    return;
+  }
+
+  try{
+    const updated = await apiRequest("/users/me", "PUT", {
+      name,
+      ...(password ? {password} : {})
+    }, sessionUser.token);
+    sessionUser.name = updated.user.name;
+    localStorage.setItem(USER_SESSION_KEY, JSON.stringify(sessionUser));
+    document.getElementById("profilePassword").value = "";
+    alert(updated.message || "Profile updated successfully.");
+    renderOrderHistory();
+    renderLiveTracking();
+  }catch(error){
+    console.error("Profile update failed:", error);
+    alert(error.message || "Unable to update profile.");
+  }
+}
+
+function logoutUser(){
+  localStorage.removeItem(USER_SESSION_KEY);
+  window.location.href = "userlogin.html";
+}
+
+async function init(){
+  applyTheme(localStorage.getItem(THEME_KEY) || "light");
+  sessionUser = getSessionUser();
+  if(!sessionUser || !sessionUser.token){
+    window.location.href = "userlogin.html";
+    return;
+  }
+
+  try{
+    const [profile, orderResult] = await Promise.all([
+      apiRequest("/users/me", "GET", null, sessionUser.token),
+      apiRequest("/orders/my", "GET", null, sessionUser.token)
+    ]);
+    sessionUser = {...sessionUser, ...profile.user};
+    localStorage.setItem(USER_SESSION_KEY, JSON.stringify(sessionUser));
+    backendOrders = (orderResult.orders || []).map(order => ({
+      ...order,
+      total: Number(order.total),
+      paymentMethod: order.payment_method,
+      deliveryAddress: order.delivery_address,
+      placedAt: order.placed_at,
+      items: (order.items || []).map(item => ({
+        ...item,
+        id: item.food_id,
+        qty: Number(item.quantity),
+        price: Number(item.price)
+      }))
+    }));
+    document.getElementById("profileName").value = sessionUser.name || "";
+    document.getElementById("profilePhone").value = sessionUser.phone || "";
+    renderOrderHistory();
+    renderLiveTracking();
+  }catch(error){
+    console.error("Unable to load account:", error);
+    alert(error.message || "Unable to load your profile and orders.");
+  }
+
+  setInterval(()=>{
+    refreshCustomerOrders();
+  }, 4000);
+}
+
+async function refreshCustomerOrders(){
+  try{
+    const result = await apiRequest("/orders/my", "GET", null, sessionUser.token);
+    backendOrders = (result.orders || []).map(order => ({
+      ...order,
+      total: Number(order.total),
+      paymentMethod: order.payment_method,
+      deliveryAddress: order.delivery_address,
+      placedAt: order.placed_at,
+      items: (order.items || []).map(item => ({
+        ...item,
+        id: item.food_id,
+        qty: Number(item.quantity),
+        price: Number(item.price)
+      }))
+    }));
+    renderOrderHistory();
+    renderLiveTracking();
+  }catch(error){
+    console.error("Order refresh failed:", error);
+  }
+}
+
+init();
+</script>
+</body>
+</html>

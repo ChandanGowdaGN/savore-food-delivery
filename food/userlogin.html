@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Login | Savore</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#fff5ea 0%,#ffe9d2 45%,#ffd8b0 100%);
+  overflow:hidden;
+  position:relative;
+}
+
+body::before,
+body::after{
+  content:"";
+  position:absolute;
+  border-radius:50%;
+  filter:blur(4px);
+  z-index:0;
+}
+
+body::before{
+  width:340px;
+  height:340px;
+  top:-120px;
+  left:-90px;
+  background:radial-gradient(circle,#ffb36b 0%,#ff8a1f 65%,transparent 70%);
+  opacity:0.35;
+}
+
+body::after{
+  width:420px;
+  height:420px;
+  right:-120px;
+  bottom:-160px;
+  background:radial-gradient(circle,#ffd59f 0%,#ffc078 60%,transparent 70%);
+  opacity:0.45;
+}
+
+.backdrop-shape{
+  position:absolute;
+  inset:auto auto 70px 50%;
+  transform:translateX(-50%) rotate(-8deg);
+  width:min(740px,95vw);
+  height:210px;
+  background:linear-gradient(90deg,rgba(252,128,25,.12),rgba(252,128,25,.02));
+  border:1px solid rgba(252,128,25,.15);
+  border-radius:36px;
+  z-index:0;
+}
+
+.card{
+  width:min(460px,92vw);
+  background:rgba(255,255,255,.9);
+  backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.6);
+  border-radius:16px;
+  padding:24px;
+  box-shadow:0 16px 40px rgba(0,0,0,0.12);
+  position:relative;
+  z-index:1;
+}
+
+h1{
+  font-size:28px;
+  margin-bottom:8px;
+  color:#2f2f2f;
+}
+
+p{
+  color:#666;
+  margin-bottom:18px;
+}
+
+input{
+  width:100%;
+  margin-bottom:10px;
+  padding:11px 12px;
+  border:1px solid #ddd;
+  border-radius:10px;
+  outline:none;
+}
+
+input:focus{
+  border-color:#fc8019;
+  box-shadow:0 0 0 3px rgba(252,128,25,.15);
+}
+
+button{
+  width:100%;
+  border:none;
+  border-radius:10px;
+  padding:11px 12px;
+  cursor:pointer;
+  background:#fc8019;
+  color:#fff;
+  font-weight:600;
+}
+
+button:hover{
+  filter:brightness(.96);
+}
+
+button:disabled{
+  opacity:0.6;
+  cursor:not-allowed;
+}
+
+.link-row{
+  margin-top:12px;
+  display:flex;
+  justify-content:space-between;
+  font-size:14px;
+}
+
+a{
+  color:#d86100;
+  text-decoration:none;
+}
+
+.hidden{
+  display:none;
+}
+
+.welcome-name{
+  color:#fc8019;
+  font-weight:700;
+}
+</style>
+</head>
+
+<body>
+
+<div class="backdrop-shape"></div>
+
+<!-- Customer Login Card -->
+
+<div class="card" id="loginCard">
+
+  <h1>User Login</h1>
+
+  <p>Login to continue ordering from Savore.</p>
+
+  <input
+    id="name"
+    type="text"
+    placeholder="Your name"
+    autocomplete="name"
+  >
+
+  <input
+    id="phone"
+    type="tel"
+    placeholder="Phone number"
+    maxlength="10"
+    autocomplete="tel"
+  >
+
+  <input
+    id="password"
+    type="password"
+    placeholder="Password"
+  >
+
+  <button id="loginButton" onclick="loginUser()">
+    Sign In
+  </button>
+
+  <div class="link-row">
+
+    <a href="index.html">Back to Home</a>
+
+    <a href="frontend/adminlogin.html">Admin Login</a>
+
+  </div>
+
+</div>
+
+<!-- Welcome Card -->
+
+<div class="card hidden" id="welcomeCard">
+
+  <h1>
+    Welcome,
+    <span class="welcome-name" id="welcomeName"></span>!
+  </h1>
+
+  <p>You are signed in successfully.</p>
+
+  <button onclick="window.location.href='index.html'">
+    Continue to Savore
+  </button>
+
+</div>
+
+<!-- Backend API Connection -->
+
+<script src="frontend/api.js"></script>
+
+<script>
+
+const USER_SESSION_KEY = "savoreUserSession";
+
+// Display welcome screen
+
+function showWelcome(name) {
+
+    document.getElementById("welcomeName")
+        .textContent = name;
+
+    document.getElementById("loginCard")
+        .classList.add("hidden");
+
+    document.getElementById("welcomeCard")
+        .classList.remove("hidden");
+}
+
+
+// Customer Registration and Login
+
+async function loginUser() {
+
+    const name = document.getElementById("name").value.trim();
+
+    const phone = document.getElementById("phone").value.trim();
+
+    const password = document.getElementById("password").value;
+
+    const loginButton = document.getElementById("loginButton");
+
+
+    // Validate input fields
+
+    if (!name || !phone || !password) {
+
+        alert("Enter name, phone number, and password.");
+
+        return;
+    }
+
+
+    // Validate phone number
+
+    if (!/^[0-9]{10}$/.test(phone)) {
+
+        alert("Enter a valid 10-digit phone number.");
+
+        return;
+    }
+
+
+    try {
+
+        loginButton.disabled = true;
+
+        loginButton.textContent = "Please wait...";
+
+
+        // Ask whether customer is new or existing
+
+        const createAccount = confirm(
+            "Are you a new customer?\n\nOK = Register\nCancel = Login"
+        );
+
+
+        // Register new customer
+
+        if (createAccount) {
+
+            if (
+                password.length < 8 ||
+                new TextEncoder().encode(password).length > 72
+            ) {
+
+                alert("Password must contain at least 8 characters and at most 72 bytes.");
+
+                return;
+            }
+
+            await apiRequest(
+                "/users/register",
+                "POST",
+                {
+                    name: name,
+                    phone: phone,
+                    password: password
+                }
+            );
+        }
+
+
+        // Login through backend API
+
+        const result = await apiRequest(
+            "/users/login",
+            "POST",
+            {
+                phone: phone,
+                password: password
+            }
+        );
+
+
+        // Verify backend response
+
+        if (
+            !result.success ||
+            !result.token ||
+            !result.user
+        ) {
+
+            throw new Error("Unexpected login response.");
+        }
+
+
+        const user = result.user;
+
+
+        // Store customer session and JWT token
+
+        const session = {
+
+            id: user.id,
+
+            name: user.name,
+
+            phone: user.phone,
+
+            token: result.token,
+
+            loggedAt: Date.now()
+
+        };
+
+
+        localStorage.setItem(
+            USER_SESSION_KEY,
+            JSON.stringify(session)
+        );
+
+
+        // Clear password input
+
+        document.getElementById("password").value = "";
+
+
+        // Show welcome screen
+
+        showWelcome(user.name);
+
+        alert("Login successful!");
+
+
+    } catch (error) {
+
+        alert(
+            error.message ||
+            "Unable to connect to server."
+        );
+
+        console.error(error);
+
+    } finally {
+
+        loginButton.disabled = false;
+
+        loginButton.textContent = "Sign In";
+
+    }
+
+}
+
+
+// Check existing customer session
+
+(function initSession() {
+
+    try {
+
+        const raw = localStorage.getItem(
+            USER_SESSION_KEY
+        );
+
+        if (!raw) return;
+
+        const session = JSON.parse(raw);
+
+        if (session && session.name && session.token) {
+
+            // Check token expiration for the welcome screen.
+            // Protected API requests still verify JWT on the server.
+
+            const payloadPart = session.token.split(".")[1];
+
+            const payload = JSON.parse(
+                atob(
+                    payloadPart
+                        .replace(/-/g, "+")
+                        .replace(/_/g, "/")
+                )
+            );
+
+            if (
+                typeof payload.exp !== "number" ||
+                payload.exp * 1000 <= Date.now()
+            ) {
+
+                localStorage.removeItem(USER_SESSION_KEY);
+
+                return;
+            }
+
+            showWelcome(session.name);
+
+        } else {
+
+            localStorage.removeItem(USER_SESSION_KEY);
+
+        }
+
+    } catch (error) {
+
+        localStorage.removeItem(USER_SESSION_KEY);
+
+    }
+
+})();
+
+</script>
+
+</body>
+</html>

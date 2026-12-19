@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Registration | Savore</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:grid;
+    place-items:center;
+    background:linear-gradient(135deg,#1d1d1d,#3a3a3a);
+}
+
+.card{
+    width:min(460px,92vw);
+    background:#fff;
+    border-radius:16px;
+    padding:24px;
+    box-shadow:0 16px 40px rgba(0,0,0,0.22);
+}
+
+h1{
+    font-size:28px;
+    margin-bottom:8px;
+}
+
+p{
+    color:#666;
+    margin-bottom:18px;
+}
+
+input{
+    width:100%;
+    margin-bottom:12px;
+    padding:11px 12px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    outline:none;
+}
+
+input:focus{
+    border-color:#fc8019;
+}
+
+button{
+    width:100%;
+    border:none;
+    border-radius:10px;
+    padding:12px;
+    cursor:pointer;
+    background:#111;
+    color:#fff;
+    font-weight:600;
+}
+
+button:disabled{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+.link-row{
+    margin-top:15px;
+    display:flex;
+    justify-content:space-between;
+    font-size:14px;
+}
+
+a{
+    color:#d86100;
+    text-decoration:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <h1>Create Admin Account</h1>
+
+    <p>Register to manage Savore restaurant foods and orders.</p>
+
+    <input
+        id="name"
+        type="text"
+        placeholder="Admin full name"
+    >
+
+    <input
+        id="email"
+        type="email"
+        placeholder="Admin email"
+    >
+
+    <input
+        id="password"
+        type="password"
+        placeholder="Create password"
+        autocomplete="new-password"
+    >
+
+    <input
+        id="confirmPassword"
+        type="password"
+        placeholder="Confirm password"
+        autocomplete="new-password"
+    >
+
+    <input
+        id="adminKey"
+        type="password"
+        placeholder="Admin registration key"
+        autocomplete="off"
+    >
+
+    <button id="registerBtn" onclick="registerAdmin()">
+        Create Account
+    </button>
+
+    <div class="link-row">
+
+        <a href="adminlogin.html">Admin Login</a>
+
+        <a href="../index.html">Back to Home</a>
+
+    </div>
+
+</div>
+
+<script>
+
+async function registerAdmin(){
+
+    const name = document.getElementById("name").value.trim();
+
+    const email = document.getElementById("email").value.trim();
+
+    const password = document.getElementById("password").value;
+
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    const adminKey = document.getElementById("adminKey").value.trim();
+
+    const registerBtn = document.getElementById("registerBtn");
+
+    if(!name || !email || !password || !confirmPassword || !adminKey){
+
+        alert("Please fill in all fields.");
+        return;
+
+    }
+
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+
+        alert("Enter a valid email address.");
+        return;
+
+    }
+
+    if(password.length < 8){
+
+        alert("Password must contain at least 8 characters.");
+        return;
+
+    }
+
+    if(password !== confirmPassword){
+
+        alert("Passwords do not match.");
+        return;
+
+    }
+
+    try{
+
+        registerBtn.disabled = true;
+
+        registerBtn.textContent = "Creating Account...";
+
+        const response = await fetch(
+            "http://127.0.0.1:5000/api/admins/register",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    name: name,
+                    email: email,
+                    password: password,
+                    adminKey: adminKey
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if(!response.ok || !result.success){
+
+            throw new Error(
+                result.message || "Registration failed."
+            );
+
+        }
+
+        alert("Admin registration successful!");
+
+        window.location.href = "adminlogin.html";
+
+    }catch(error){
+
+        console.error(error);
+
+        alert(error.message || "Unable to connect to backend.");
+
+    }finally{
+
+        registerBtn.disabled = false;
+
+        registerBtn.textContent = "Create Account";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
